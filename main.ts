@@ -140,6 +140,8 @@ export default class FolderFocusModePlugin extends Plugin {
 				}
 			}
 
+			this.refreshExplorerLayout(fileExplorer);
+
 			const existingButton = FolderFocusModePlugin.getFocusButton(fileExplorer);
 			if (existingButton) {
 				this.setFocusedIconButton(existingButton);
@@ -147,6 +149,20 @@ export default class FolderFocusModePlugin extends Plugin {
 
 		});
 
+	}
+
+	/**
+	 * Since Obsidian 1.6 the file explorer is a virtualized list that caches the height
+	 * of every item and sizes the scroll area from that cache. Hiding items with CSS does
+	 * not update the cache, so after focusing a folder the explorer keeps the scroll
+	 * height of the whole vault and scrolls to stale positions when a file is clicked.
+	 * Ask it to re-measure. No-op on versions without the virtualized list.
+	 *
+	 * @private
+	 * @param {ExplorerLeaf} fileExplorer
+	 */
+	private refreshExplorerLayout(fileExplorer: ExplorerLeaf) {
+		fileExplorer.view.tree?.infinityScroll?.invalidateAll?.();
 	}
 
 	/**
@@ -170,6 +186,8 @@ export default class FolderFocusModePlugin extends Plugin {
 			}
 
 			fileExplorer.view.containerEl.querySelector('.folderfocus-up-element-link')?.classList?.remove('folderfocus-up-element-link');
+
+			this.refreshExplorerLayout(fileExplorer);
 
 			const existingButton = FolderFocusModePlugin.getFocusButton(fileExplorer);
 			if (existingButton) {
